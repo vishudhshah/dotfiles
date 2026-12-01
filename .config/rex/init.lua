@@ -1,17 +1,21 @@
 -- Rex config — reload with `rex config reload`, validate with `rex config check`
 -- Docs: https://www.superlogical.com/rex/docs/customize/config
 
+
 -- ——— Keybindings ———
 
 -- Option+Delete Hermes hack. Remove once PR #152193 is merged and Hermes is updated.
 rex.bind("alt+backspace", "pane.send_key", { key = "ctrl+w" })
 
--- Allow Rex to reopen Neovim from the session directory.
+
+-- ——— Rex Program Resume ———
+
+-- NeoVim (default profile)
 rex.set("resume.trust.nvim", {
   command = { "nvim", "-S", rex.match.under("~/.local/state/nvim/sessions") },
 })
 
--- Allow Rex to resume Hermes CLI or TUI chats in the default profile.
+-- Hermes (default profile)
 rex.set("resume.trust.hermes", {
   command = {
     "/Users/vishudh/.hermes/hermes-agent/.hermes/bin/hermes",
@@ -20,3 +24,17 @@ rex.set("resume.trust.hermes", {
   -- Hermes also uses session IDs with a local- prefix.
   flags = { ["--resume"] = { "keep", values = 1 } },
 })
+
+-- Yazi
+rex.set("resume.trust.yazi", {
+  command = { "yazi" },
+  detect = true,
+  -- The y shell wrapper uses a temporary file to receive Yazi's final directory.
+  flags = { ["--cwd-file"] = { "drop", values = 1 } },
+})
+
+-- Lazygit
+rex.set("resume.trust.lazygit", { command = { "lazygit" }, detect = true })
+
+-- Spotify Player
+rex.set("resume.trust.spotify-player", { command = { "spotify_player" }, detect = true })
