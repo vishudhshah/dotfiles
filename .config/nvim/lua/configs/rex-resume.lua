@@ -9,30 +9,41 @@ end
 local session_dir = vim.fn.expand "~/.local/state/nvim/sessions"
 local group = vim.api.nvim_create_augroup("RexResume", { clear = true })
 
-local function save()
-  require("persistence").save()
+-- Rex resumes this file with `nvim -S`, which runs `:source <file>` and
+-- expands a literal `%` in command-line file arguments (E499), so the reported
+-- session name must not contain `%`. persistence's own name encodes the cwd
+-- with `%`, so we report a copy under a hash-based, %-free name.
+local function safe_session()
+  local cwd = vim.uv.cwd()
+  local name = vim.fn.sha256(cwd):sub(1, 12) .. "-" .. vim.fn.fnamemodify(cwd, ":t") .. ".vim"
+  return session_dir .. "/" .. name
 end
 
-vim.api.nvim_create_user_command("RexSaveSession", save, { desc = "Save the current workspace for Rex resume" })
-
-local function report()
-  local session = vim.uv.fs_realpath(vim.v.this_session)
+local function report(session)
+  session = vim.uv.fs_realpath(session)
   if not session or not vim.startswith(session, session_dir .. "/") then
     return
   end
 
   local argv = vim.tbl_map(vim.base64.encode, { "nvim", "-S", session })
-  -- Neovim's terminal UI is the parent process that Rex sees.
-  local body = ("pid=%d:time=%d:argv=%s"):format(vim.uv.os_getppid(), os.time(), table.concat(argv, ","))
+  -- Report the TUI's own pid: Rex trusts records naming the program itself.
+  local owner = vim.uv.os_getpid()
+  local body = ("pid=%d:time=%d:argv=%s"):format(owner, os.time(), table.concat(argv, ","))
   local mac = vim.fn.sha256(body .. ":" .. token)
   io.stderr:write("\27]7577;", body, ":mac=", mac, "\27\\")
   io.stderr:flush()
 end
 
-vim.api.nvim_create_autocmd({ "SessionWritePost", "SessionLoadPost" }, {
-  group = group,
-  callback = report,
-})
+local function save()
+  require("persistence").save()
+  local written = vim.uv.fs_realpath(vim.v.this_session)
+  if written and vim.startswith(written, session_dir .. "/") then
+    vim.uv.fs_copyfile(written, safe_session())
+    report(safe_session())
+  end
+end
+
+vim.api.nvim_create_user_command("RexSaveSession", save, { desc = "Save the current workspace for Rex resume" })
 
 local pending_save
 vim.api.nvim_create_autocmd({
