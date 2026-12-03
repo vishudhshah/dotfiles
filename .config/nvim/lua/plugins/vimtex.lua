@@ -29,5 +29,10 @@ return {
     vim.g.vimtex_quickfix_mode = 0
     -- Disable insert-mode mappings (handled by snippets)
     vim.g.vimtex_imaps_enabled = 0
+    -- Custom conceal rules
+    vim.g.vimtex_syntax_custom_cmds = {
+      { name = "prob", mathmode = true, concealchar = "ℙ" },
+      { name = "E", mathmode = true, concealchar = "𝔼" },
+    }
   end
 }
