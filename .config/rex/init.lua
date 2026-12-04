@@ -38,3 +38,9 @@ rex.set("resume.trust.lazygit", { command = { "lazygit" }, detect = true })
 
 -- Spotify Player
 rex.set("resume.trust.spotify-player", { command = { "spotify_player" }, detect = true })
+
+-- Lig
+rex.set("resume.trust.lig", {
+  command = { { "lig", "/opt/homebrew/Cellar/lig/1.4.8/bin/lig" }, "shell" },
+  flags = { ["--shell"] = { "keep", values = 1 }, ["--login"] = "keep" },
+})
