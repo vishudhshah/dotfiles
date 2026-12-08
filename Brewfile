@@ -4,7 +4,6 @@
 # taps
 tap "browseros-ai/tap"
 tap "kevengoncalves/tap"  # lig
-tap "matthewod11-stack/tools"  # ghostty-ai-themes
 tap "oven-sh/bun"
 tap "thusvill/livewallpaper"
 tap "tmuxpack/tpack"
@@ -23,7 +22,6 @@ brew "ffmpegthumbnailer"  # video thumbnailer
 brew "fzf"  # fuzzy finder
 brew "ggshield"  # git secrets scanner
 brew "gh"  # GitHub CLI
-brew "ghostty-ai-themes"
 brew "git-delta"  # better git diff
 brew "imagemagick"  # image manipulation
 brew "jq"  # JSON processor
