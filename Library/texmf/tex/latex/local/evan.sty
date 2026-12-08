@@ -499,8 +499,10 @@
       spaceabove=2pt,
       spacebelow=1pt,
       mdframed={style=mdgreenbox},
-      headpunct={ --- },
-      preheadhook={\if@nobreak\vspace{8pt}\fi},
+      % headpunct={ --- },
+      % preheadhook={\if@nobreak\vspace{8pt}\fi},
+      headpunct={\\[3pt]},
+      postheadspace={0pt}
     ]{thmgreenbox}
 
     \mdfdefinestyle{mdblackbox}{%
