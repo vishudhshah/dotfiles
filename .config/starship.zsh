@@ -3,7 +3,7 @@ eval "$(starship init zsh)"
 # Match Rainbow's Git colors and blend adjacent right-prompt segments.
 _starship_rainbow_prompt() {
   local rendered git_changes git_segment rest ansi_end=''
-  local git_start git_end ansi_start='' transition joined='' MATCH MBEGIN MEND
+  local git_start git_end ansi_boundary='' transition joined='' MATCH MBEGIN MEND
   local -a match
   rendered=$(starship prompt "$@") || return
   [[ $rendered == *'%{'$'\e'* ]] && ansi_end='%}'
@@ -21,12 +21,13 @@ _starship_rainbow_prompt() {
   fi
 
   if [[ $1 == --right ]]; then
-    [[ -n $ansi_end ]] && ansi_start='%\{'
+    # Starship can group the reset and the next color inside one Zsh escape wrapper.
+    [[ -n $ansi_end ]] && ansi_boundary='(%\}%\{)?'
     # Capture the preceding block's background and the next arrow's foreground.
-    transition=$'(\e\\[(4[0-7])(;[0-9]+)*m[^\e]*\e\\[0m'"${ansi_end}${ansi_start}"$'\e\\[)(3[0-7])m'"${ansi_end}"
+    transition=$'(\e\\[(4[0-7])(;[0-9]+)*m[^\e]*\e\\[0m'"${ansi_boundary}"$'\e\\[)(3[0-7])m'"${ansi_end}"
     rest=$rendered
     while [[ $rest =~ $transition ]]; do
-      joined+="${rest[1,MBEGIN-1]}${match[1]}${match[2]};${match[4]}m${ansi_end}"
+      joined+="${rest[1,MBEGIN-1]}${match[1]}${match[2]};${match[-1]}m${ansi_end}"
       rest=${rest[MEND+1,-1]}
     done
     rendered=$joined$rest
