@@ -42,7 +42,7 @@ format = '[ $state]($style)'
 style = 'fg:red bg:green'
 
 [git_status]
-format = '[$ahead_behind$stashed$conflicted$staged$modified$untracked]($style)'
+format = '[$ahead_behind$stashed$conflicted$staged$modified$deleted$renamed$untracked]($style)'
 style = 'fg:black bg:green'
 ahead = ' ⇡${count}'
 behind = ' ⇣${count}'
@@ -52,8 +52,8 @@ conflicted = ' ~${count}'
 staged = ' +${count}'
 modified = ' !${count}'
 untracked = ' ?${count}'
-deleted = ' !${count}'
-renamed = ' +${count}'
+deleted = ' -${count}'
+renamed = ' »${count}'
 
 [status]
 disabled = false
