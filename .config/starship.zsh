@@ -11,7 +11,7 @@ _starship_rainbow_prompt() {
   git_end=$'\e[32m'"${ansi_end}"
 
   if [[ $rendered == *"$git_start"*"$git_end"* ]]; then
-    git_changes=$(git --no-optional-locks status --porcelain --untracked-files=no 2>/dev/null)
+    git_changes=$(git --no-optional-locks status --porcelain --untracked-files=normal 2>/dev/null)
     if [[ -n $git_changes ]]; then
       rest=${rendered#*"$git_start"}
       git_segment=${rest%%"$git_end"*}
