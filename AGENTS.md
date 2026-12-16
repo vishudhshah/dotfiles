@@ -16,6 +16,7 @@ Personal macOS dotfiles managed with [GNU Stow](https://www.gnu.org/software/sto
 cd ~/dotfiles && stow -n -v .                                  # dry-run: list stow conflicts (safe, run first)
 cd ~/dotfiles && stow .                                        # (re)link everything after adding new paths
 cd ~/dotfiles && stow -D .                                     # unlink (REQUIRED before deleting any config dir)
+cd ~/dotfiles && stow --ignore='\.zprofile$' .                 # Linux: keep the box's own .zprofile
 ./install.sh                                                   # new-machine setup: brew bundle, OMZ + plugins, stow
 brew bundle --file="$HOME/dotfiles/Brewfile"                   # apply Brewfile changes
 ya pkg upgrade                                                 # update yazi plugins (can modify repo files — review diff)

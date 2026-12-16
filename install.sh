@@ -103,8 +103,12 @@ install_zsh_dependency "fast-syntax-highlighting" "https://github.com/zdharma-co
 # Back up real files/dirs and symlinks that conflict with Stow-managed links.
 BACKUP="$HOME/.dotfiles-backup-$(date +%Y%m%d-%H%M%S)"
 command -v stow &>/dev/null || die "stow not found on PATH"
+# .zprofile is macOS-only; a Linux box keeps its own, so exclude it from stowing there.
+# Left unquoted at the call sites on purpose: empty on macOS, one flag on Linux.
+stow_ignore=""
+[ "$(uname -s)" = "Linux" ] && stow_ignore='--ignore=\.zprofile$'
 conflict_status=0
-conflict_output=$(LC_ALL=C stow --dir="$DOTFILES" --target="$HOME" -n . 2>&1) || conflict_status=$?
+conflict_output=$(LC_ALL=C stow --dir="$DOTFILES" --target="$HOME" $stow_ignore -n . 2>&1) || conflict_status=$?
 conflicts=$(printf '%s\n' "$conflict_output" | sed -n \
   -e 's/^  \* cannot stow .* over existing target \(.*\) since neither a link nor a directory and --adopt not specified$/\1/p' \
   -e 's/^  \* existing target is neither a link nor a directory: //p' \
@@ -132,12 +136,12 @@ if [ -n "$conflicts" ]; then
 fi
 
 # Check again after backups; unsupported conflicts must stop before linking.
-if ! conflict_output=$(LC_ALL=C stow --dir="$DOTFILES" --target="$HOME" -n . 2>&1); then
+if ! conflict_output=$(LC_ALL=C stow --dir="$DOTFILES" --target="$HOME" $stow_ignore -n . 2>&1); then
   printf '%s\n' "$conflict_output" >&2
   die "Stow conflict check failed after backups"
 fi
 
-stow --dir="$DOTFILES" --target="$HOME" . || die "stow failed"
+stow --dir="$DOTFILES" --target="$HOME" $stow_ignore . || die "stow failed"
 info "Dotfiles linked"
 
 # ── update yazi plugins ───────────────────────

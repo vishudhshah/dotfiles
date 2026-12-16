@@ -14,6 +14,9 @@ style = 'fg:232 bg:white'
 
 [os.symbols]
 Macos = ''
+Linux = ''
+# Ubuntu matches its own key before the generic Linux one
+Ubuntu = ''
 
 [directory]
 style = 'fg:254 bg:blue'
